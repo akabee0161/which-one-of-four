@@ -84,22 +84,23 @@ export function buildQuestions(
   const groupOf = (item: Item) => groupIndex.get(item.id) ?? -1;
   const byId = new Map(file.items.map((item) => [item.id, item]));
 
+  let reason = '';
   for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
-    const questions = tryBuild(file, random, usableGroups, groupOf, byId);
-    if (questions) return questions;
+    const result = tryBuild(file, random, usableGroups, groupOf, byId);
+    if (typeof result !== 'string') return result;
+    reason = result;
   }
-  throw new Error(
-    `問題を作れない: ${MAX_TRIES} 回試しても、同じ組の絵を避けた ${CHOICES} 枚を ${ROUND_SIZE} 問そろえられない`,
-  );
+  throw new Error(`問題を作れない（${MAX_TRIES} 回試した）: ${reason}`);
 }
 
+/** そろえば問題の並び、そろわなければ何が足りないかの文を返す */
 function tryBuild(
   file: ItemsFile,
   random: () => number,
   groups: readonly (readonly string[])[],
   groupOf: (item: Item) => number,
   byId: Map<string, Item>,
-): Question[] | undefined {
+): Question[] | string {
   const usedAnswers = new Set<string>();
   const questions: Question[] = [];
   // 似たもの問題の詰め物は、どの組にも入らない絵から取る（ほかの組の似たものを混ぜない）
@@ -115,7 +116,9 @@ function tryBuild(
     // 答えの種類と、詰め物どうしの種類を別にする
     const filler = plainItems.filter((item) => item.category !== answer.category);
     const picked = fill([answer, ...mates], shuffle(filler, random), () => -1);
-    if (!picked) return undefined;
+    if (!picked) {
+      return `似たもの問題に足す絵（どの組にも入らず、${answer.id} の組と別の種類の絵）が、${CHOICES} 枚にするには足りない`;
+    }
     usedAnswers.add(answer.id);
     questions.push({ answer, choices: shuffle(picked, random), similar: true });
   }
@@ -130,6 +133,8 @@ function tryBuild(
     if (!picked) continue;
     questions.push({ answer, choices: shuffle(picked, random), similar: false });
   }
-  if (questions.length < ROUND_SIZE) return undefined;
+  if (questions.length < ROUND_SIZE) {
+    return `似ていない問題（${CHOICES} つの別の種類から 1 枚ずつ、同じ組の絵を入れない）を、答えを変えて ${ROUND_SIZE - SIMILAR_QUESTIONS} 問そろえられない`;
+  }
   return shuffle(questions, random);
 }

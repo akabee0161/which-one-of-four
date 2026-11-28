@@ -105,6 +105,26 @@ describe('buildQuestions', () => {
     expect(() => buildQuestions(file, seeded(1), [])).toThrow(/5 個未満（4 個）/);
   });
 
+  it('says the filler is missing when no picture outside the groups can fill a similar question', () => {
+    // どの絵も組に入っていて、似たもの問題の 4 枚目に足す絵が無い
+    const file = only({ a: 2, b: 2, c: 1, d: 1 });
+    const groups = [
+      ['a0', 'a1', 'c0'],
+      ['b0', 'b1', 'd0'],
+    ];
+    expect(() => buildQuestions(file, seeded(1), groups)).toThrow(/似たもの問題に足す絵/);
+  });
+
+  it('says the 4 categories cannot be gathered when a plain question cannot be made', () => {
+    // 似たもの問題は作れるが、c・d の絵は c0・d0 だけで同じ組なので、似ていない問題の 4 種類がそろわない
+    const file = only({ a: 3, b: 3, c: 1, d: 1 });
+    const groups = [
+      ['c0', 'd0'],
+      ['a0', 'a1', 'b0', 'b1'],
+    ];
+    expect(() => buildQuestions(file, seeded(1), groups)).toThrow(/似ていない問題/);
+  });
+
   it('throws when there are fewer than 2 similar groups', () => {
     const file = only({ a: 3, b: 3, c: 3, d: 3 });
     expect(() => buildQuestions(file, seeded(1), [['a0', 'a1']])).toThrow(/2 組未満（1 組）/);

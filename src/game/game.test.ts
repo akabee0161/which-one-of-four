@@ -178,6 +178,9 @@ describe('startGame', () => {
     fire(right, 'pointerdown');
     fire(right, 'pointerdown');
     fire(wrong, 'pointerdown');
+    // click だけの起動（支援技術）でも、正解のあとは受け付けない
+    right.click();
+    wrong.click();
     expect(dotsOn()).toBe(1);
     expect(wrong.classList.contains('wiggle')).toBe(false);
     await fake.finish();

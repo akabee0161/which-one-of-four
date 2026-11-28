@@ -30,4 +30,14 @@ describe('checkGroups', () => {
   it('throws a message naming the missing id', () => {
     expect(() => checkGroups(FILE, [['dog', 'unicorn']])).toThrow(/unicorn/);
   });
+
+  it('throws a message naming an id that is in two places', () => {
+    expect(() => checkGroups(FILE, [['dog', 'dog']])).toThrow(/2 か所.*dog/);
+    expect(() =>
+      checkGroups(FILE, [
+        ['dog', 'cat'],
+        ['cat', 'cow'],
+      ]),
+    ).toThrow(/2 か所.*cat/);
+  });
 });
