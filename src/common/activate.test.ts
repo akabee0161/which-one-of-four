@@ -76,22 +76,40 @@ describe('attachActivate', () => {
   });
 
   it('leaves no listener on document after a press ends (pointerup or pointercancel)', () => {
-    const add = vi.spyOn(document, 'addEventListener');
-    const remove = vi.spyOn(document, 'removeEventListener');
-    pointer(el, 'pointerdown');
-    pointer(el, 'pointerup');
-    pointer(el, 'pointerdown');
-    pointer(document.body, 'pointercancel');
-    for (const [type, listener] of add.mock.calls) {
-      const removed = remove.mock.calls.some(([t, l]) => t === type && l === listener);
-      // once で外れたもの（呼ばれたもの）か、removeEventListener で外したもの
-      expect(removed || type === 'pointerup' || type === 'pointercancel').toBe(true);
+    // document に今付いているリスナーを、種類とコールバックの組で数える（once では外れない実装も見逃さないように、
+    // once の指定は数えず、removeEventListener で外したものだけを外れたとみなす）
+    const live = new Set<string>();
+    const ids = new Map<unknown, number>();
+    const keyOf = (type: string, listener: unknown) => {
+      if (!ids.has(listener)) ids.set(listener, ids.size);
+      return `${type}#${ids.get(listener)}`;
+    };
+    const add = vi
+      .spyOn(document, 'addEventListener')
+      .mockImplementation((type, listener) => void live.add(keyOf(type, listener)));
+    const remove = vi
+      .spyOn(document, 'removeEventListener')
+      .mockImplementation((type, listener) => void live.delete(keyOf(type, listener)));
+    // document へ上がる pointerup・pointercancel は、付いているコールバックを手で呼んで届ける
+    const end = (type: 'pointerup' | 'pointercancel') => {
+      for (const [t, listener] of add.mock.calls) {
+        if (t === type && live.has(keyOf(t, listener)))
+          (listener as EventListener)(new Event(type));
+      }
+    };
+    try {
+      pointer(el, 'pointerdown');
+      expect(live.size).toBe(2);
+      end('pointerup');
+      expect([...live]).toEqual([]);
+      pointer(el, 'pointerdown');
+      expect(live.size).toBe(2);
+      end('pointercancel');
+      expect([...live]).toEqual([]);
+    } finally {
+      add.mockRestore();
+      remove.mockRestore();
     }
-    // pointerup で終えた 1 回目の pointercancel、pointercancel で終えた 2 回目の pointerup が外れている
-    expect(remove.mock.calls.some(([t]) => t === 'pointercancel')).toBe(true);
-    expect(remove.mock.calls.some(([t]) => t === 'pointerup')).toBe(true);
-    add.mockRestore();
-    remove.mockRestore();
   });
 
   it('still fires on a lone click after Enter was pressed and focus left before the key was released', () => {
