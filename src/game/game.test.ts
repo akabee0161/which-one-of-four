@@ -201,6 +201,29 @@ describe('startGame', () => {
     expect(dotsOn()).toBe(1);
   });
 
+  it('moves the focus to the new cards when the answer was chosen with the keyboard', async () => {
+    const card = answerCard();
+    if (!card) throw new Error('no answer card');
+    card.focus();
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fake.finish();
+    await vi.advanceTimersByTimeAsync(NEXT_GAP_MS);
+    expect(card.isConnected).toBe(false);
+    expect(document.activeElement).toBe(cards()[0]);
+  });
+
+  it('keeps the focus on the help button when the question changes', async () => {
+    const help = root.querySelector<HTMLButtonElement>('.help-button');
+    if (!help) throw new Error('no help button');
+    const card = answerCard();
+    if (!card) throw new Error('no answer card');
+    fire(card, 'pointerdown');
+    help.focus();
+    await fake.finish();
+    await vi.advanceTimersByTimeAsync(NEXT_GAP_MS);
+    expect(document.activeElement).toBe(help);
+  });
+
   it('answers a click that comes alone (assistive technology), but not the click after a touch', async () => {
     const wrong = wrongCard();
     const card = answerCard();

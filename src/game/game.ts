@@ -159,7 +159,11 @@ export function startGame(root: HTMLElement, deps: GameDeps): void {
       attachActivate(card, () => choose(question, item, card));
       return card;
     });
+    // キーボードでカードを選んでいたら、新しいカードへフォーカスを移す（消えたカードと一緒に外れないように）。
+    // 「？」など、ほかの場所にあるフォーカスは動かさない
+    const focusWasOnCard = cardsRow.contains(document.activeElement);
     cardsRow.replaceChildren(...buttons);
+    if (focusWasOnCard) buttons[0]?.focus();
     ask();
   }
 

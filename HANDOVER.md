@@ -18,6 +18,17 @@
 - 素材（`public/chiiku/`）は、ankardo の `scripts/copy-assets.sh chiiku . --no-cry` で入れたもの（コピー元は `chiiku-assets.md`）
 - 実装計画は ankardo のブランチ `docs/which-one-of-four-plan` の `docs/superpowers/plans/2026-11-28-which-one-of-four.md`
 
+## ひな形とずれている共通部分
+
+PR #1 のレビュー対応で、`src/common/` を次のとおり直した。ankardo のひな形 `templates/chiiku-game/`（と which-one-of-two）には、まだ入っていない。入れるかは依頼者が決める（入れるなら PR を分ける）
+
+- `activate.ts`: 押し終わりで document のリスナーを両方外す。キーを押したままフォーカスが外れても、click の抑止に期限を設ける
+- `long-press.ts`・`exit-button.ts`: 押している間に画面が替わっても、後からタイトルへ戻さない（document で離したことを受ける・画面に無いボタンでは終えない）
+- `audio.ts`: 取得からデコードまでに期限（`LOAD_TIMEOUT_MS`、10 秒）を設け、受信が止まっても次へ進めるようにする
+- `common.css`: 「？」のパネルを画面の高さに収め、中で縦に送れるようにする（文字を大きくした端末のため）
+
 ## 直していない申し送り
+
+- deploy の `concurrency` は足さない（依頼者の判断。ankardo の工程 3 の計画）。CodeRabbit が PR #1 で指摘した
 
 - `buildQuestions` が例外を出すと、「つづける」で区切りの画面のまま止まる（21 種類の素材では起きない。1 本目と同じ）

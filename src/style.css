@@ -77,13 +77,6 @@
   }
 }
 
-@supports not (width: 1cqw) {
-  .card {
-    width: var(--fallback-size);
-    height: var(--fallback-size);
-  }
-}
-
 .card {
   /* --size の cqw・cqh は、カードから見た段（.cards）の幅と高さになる */
   width: var(--size);
@@ -95,6 +88,15 @@
   background: #ffffff;
   box-shadow: 0 5px 0 rgb(0 0 0 / 0.12);
   cursor: pointer;
+}
+
+/* .card の後ろに置く。前に置くと、後ろの width: var(--size) が上書きし、無効になったまま 0×0 になる
+   （var() の無効は値を使う時点で起きるので、先に書いた値には戻らない） */
+@supports not (width: 1cqw) {
+  .card {
+    width: var(--fallback-size);
+    height: var(--fallback-size);
+  }
 }
 
 /* 絵はカードの余白の内側に、絶対配置で収める（高さの % が効かず、下にはみ出すため） */

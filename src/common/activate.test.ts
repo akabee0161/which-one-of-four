@@ -75,6 +75,34 @@ describe('attachActivate', () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 
+  it('leaves no listener on document after a press ends (pointerup or pointercancel)', () => {
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
+    pointer(el, 'pointerdown');
+    pointer(el, 'pointerup');
+    pointer(el, 'pointerdown');
+    pointer(document.body, 'pointercancel');
+    for (const [type, listener] of add.mock.calls) {
+      const removed = remove.mock.calls.some(([t, l]) => t === type && l === listener);
+      // once で外れたもの（呼ばれたもの）か、removeEventListener で外したもの
+      expect(removed || type === 'pointerup' || type === 'pointercancel').toBe(true);
+    }
+    // pointerup で終えた 1 回目の pointercancel、pointercancel で終えた 2 回目の pointerup が外れている
+    expect(remove.mock.calls.some(([t]) => t === 'pointercancel')).toBe(true);
+    expect(remove.mock.calls.some(([t]) => t === 'pointerup')).toBe(true);
+    add.mockRestore();
+    remove.mockRestore();
+  });
+
+  it('still fires on a lone click after Enter was pressed and focus left before the key was released', () => {
+    el.focus();
+    key(el, 'keydown', 'Enter');
+    el.blur(); // Tab などでほかへ移った（keyup は el に来ない）
+    vi.advanceTimersByTime(CLICK_FOLLOW_MS);
+    el.click();
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
   it('still fires on a lone click after a touch that slid away (no click followed)', () => {
     pointer(el, 'pointerdown');
     pointer(el, 'pointerup'); // 指がすべって、click は来なかった
