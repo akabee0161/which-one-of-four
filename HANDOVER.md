@@ -6,11 +6,10 @@
 1. 共通素材を作る（forge のコピー・21 種類の絵・声・鳴き声・copy-assets.sh）（完了）
 2. なまえタッチを作って公開する（完了）
 3. ひな形を作り、残りの 8 本を作って公開する ← 今ここ
-段階: 実装（8 本中 1 本）
+段階: 実装（8 本中 2 本）
 次にやること:
-- このゲームの最初の PR（→ `main`）を依頼者がマージし、本番 https://ankardo.com/play/which-one-of-four/ が開くことを確かめる
-- ankardo のカタログ（`site/content/games/which-one-of-four.json`）・スクリーンショット・`_redirects` を足す
-- `main` から `develop` を作り、プレビューを作業ページ（personal-work-hub）に足す
+- このゲームは公開・`develop` のプレビューまで済み。カタログ登録（ankardo PR #42）と作業ページのリンク（personal-work-hub PR #11）が依頼者のマージ待ち
+- 下の「ひな形とずれている共通部分」を、ankardo のひな形と which-one-of-two に入れるかを依頼者が決める
 
 ## 今の状態
 
